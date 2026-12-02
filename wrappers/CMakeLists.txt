@@ -33,7 +33,22 @@ if(REALM_DOTNET_BUILD_CORE_FROM_SOURCE)
   set(REALM_BUILD_LIB_ONLY ON)
   set(REALM_ENABLE_ASSERTIONS ON CACHE BOOL "Enable release assertions")
 
+  if((ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "Linux") AND NOT REALM_USE_SYSTEM_OPENSSL)
+    # FindOpenSSL reads static link dependencies from pkg-config. Use the
+    # metadata from Core's target archive, even when the host has OpenSSL.
+    set(saved_pkg_config_path "$ENV{PKG_CONFIG_PATH}")
+    set(saved_pkg_config_libdir "$ENV{PKG_CONFIG_LIBDIR}")
+    set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH FALSE)
+    set(ENV{PKG_CONFIG_PATH} "")
+    set(ENV{PKG_CONFIG_LIBDIR} "${CMAKE_CURRENT_BINARY_DIR}/realm-core/openssl/lib/pkgconfig")
+  endif()
+
   add_subdirectory(realm-core EXCLUDE_FROM_ALL)
+
+  if(DEFINED saved_pkg_config_libdir)
+    set(ENV{PKG_CONFIG_PATH} "${saved_pkg_config_path}")
+    set(ENV{PKG_CONFIG_LIBDIR} "${saved_pkg_config_libdir}")
+  endif()
 
   if(APPLE AND CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
     # Core's cli_args.cpp uses std::strtol without including <cstdlib>.

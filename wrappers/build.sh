@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 REALM_CMAKE_CONFIGURATION=${REALM_CMAKE_CONFIGURATION:-Debug}
 
