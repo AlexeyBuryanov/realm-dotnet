@@ -392,11 +392,10 @@ jobs:
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
       with:
         xcode-version: '26.6'
-    - name: Setup Cmake
+    - name: Set up CMake
       if: steps.check-cache.outputs.cache-hit != 'true'
-      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
-      with:
-        cmake-version: 3.29.0
+      shell: pwsh
+      run: ./.github/scripts/setup-macos-cmake.ps1
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: ./wrappers/build-macos.sh --configuration=Release -DCMAKE_INTERPROCEDURAL_OPTIMIZATION='ON'
@@ -431,11 +430,10 @@ jobs:
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
       with:
         xcode-version: '26.6'
-    - name: Setup Cmake
+    - name: Set up CMake
       if: steps.check-cache.outputs.cache-hit != 'true'
-      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
-      with:
-        cmake-version: 3.29.0
+      shell: pwsh
+      run: ./.github/scripts/setup-macos-cmake.ps1
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: pwsh ./wrappers/build-apple-platform.ps1 Catalyst -Configuration Release -EnableLTO
@@ -470,11 +468,10 @@ jobs:
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
       with:
         xcode-version: '26.6'
-    - name: Setup Cmake
+    - name: Set up CMake
       if: steps.check-cache.outputs.cache-hit != 'true'
-      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
-      with:
-        cmake-version: 3.29.0
+      shell: pwsh
+      run: ./.github/scripts/setup-macos-cmake.ps1
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: 'pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Device -Configuration Release '
@@ -509,11 +506,10 @@ jobs:
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
       with:
         xcode-version: '26.6'
-    - name: Setup Cmake
+    - name: Set up CMake
       if: steps.check-cache.outputs.cache-hit != 'true'
-      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
-      with:
-        cmake-version: 3.29.0
+      shell: pwsh
+      run: ./.github/scripts/setup-macos-cmake.ps1
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: 'pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Simulator -Configuration Release '
@@ -551,11 +547,10 @@ jobs:
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
       with:
         xcode-version: '26.6'
-    - name: Setup Cmake
+    - name: Set up CMake
       if: steps.check-cache.outputs.cache-hit != 'true'
-      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
-      with:
-        cmake-version: 3.29.0
+      shell: pwsh
+      run: ./.github/scripts/setup-macos-cmake.ps1
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: 'pwsh ./wrappers/build-apple-platform.ps1 tvOS -Targets Device -Configuration Release '
@@ -593,11 +588,10 @@ jobs:
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
       with:
         xcode-version: '26.6'
-    - name: Setup Cmake
+    - name: Set up CMake
       if: steps.check-cache.outputs.cache-hit != 'true'
-      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
-      with:
-        cmake-version: 3.29.0
+      shell: pwsh
+      run: ./.github/scripts/setup-macos-cmake.ps1
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
       run: 'pwsh ./wrappers/build-apple-platform.ps1 tvOS -Targets Simulator -Configuration Release '

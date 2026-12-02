@@ -60,12 +60,10 @@ const function setupXcode(version: String): gha.Step = new {
   }
 }
 
-const function setupCmake(version: String): gha.Step = new {
-  name = "Setup Cmake"
-  uses = Actions.setupCmake
-  with {
-    ["cmake-version"] = version
-  }
+const setupMacOSCmake: gha.Step = new {
+  name = "Set up CMake"
+  shell = "pwsh"
+  run = "./.github/scripts/setup-macos-cmake.ps1"
 }
 
 const function setupMSVC(edition: String): gha.Step = new {
