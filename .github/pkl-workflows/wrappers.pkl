@@ -10,6 +10,7 @@ local job_CheckCache = "check-cache"
 
 local WrappersBuildTimeout = 90
 local WrappersCacheCondition = "steps.check-cache.outputs.cache-hit != 'true'"
+local AppleRunner = "macos-26-intel"
 
 name = "wrappers"
 on {
@@ -48,7 +49,7 @@ jobs {
     }
   }
   ["macos"] = new Job {
-    `runs-on` = "macos-latest"
+    `runs-on` = AppleRunner
     name = "MacOS"
   } |> wrappersJob(new JobConfig {
       cmd = "./wrappers/build-macos.sh"
@@ -59,7 +60,7 @@ jobs {
       }
     })
   ["catalyst"] = new Job {
-    `runs-on` = "macos-latest"
+    `runs-on` = AppleRunner
     name = "Catalyst"
   } |> wrappersJob(new JobConfig {
       cmd = "pwsh ./wrappers/build-apple-platform.ps1 Catalyst"
@@ -69,28 +70,29 @@ jobs {
         Steps.setupCmake("3.29.0")
       }
     })
-  ["apple-platform"] = new Job {
-    strategy {
-      matrix {
-        ["platform"] = Common.applePlatforms.toListing()
-        ["target"] { "Device" "Simulator" }
-      }
-      `fail-fast` = false
-      // macOS and Catalyst can each use one of the five macOS runner slots.
-      `max-parallel` = 3
+  for (applePlatform in Common.applePlatforms) {
+    for (appleTarget in Common.appleTargets) {
+      ["apple-\(applePlatform)-\(appleTarget)"] = new Job {
+        `runs-on` = AppleRunner
+        name = "Apple Platform (\(applePlatform), \(appleTarget))"
+        // Sharing one slot between the two tvOS jobs caps Apple builds at five per run.
+        if (applePlatform == "tvOS") {
+          concurrency {
+            group = "wrappers-tvos-${{ github.run_id }}"
+            `cancel-in-progress` = false
+          }
+        }
+      } |> wrappersJob(new JobConfig {
+          cmd = "pwsh ./wrappers/build-apple-platform.ps1 \(applePlatform) -Targets \(appleTarget)"
+          enableLTO = false
+          platform = "\(applePlatform)-\(appleTarget)"
+          intermediateSteps {
+            Steps.setupXcode(Common.xcodeVersion)
+            Steps.setupCmake("3.29.0")
+          }
+        })
     }
-    `runs-on` = "macos-latest"
-    name = "Apple Platform"
-  } |> wrappersJob(new JobConfig {
-      cmd = "pwsh ./wrappers/build-apple-platform.ps1 ${{ matrix.platform }} -Targets ${{ matrix.target }}"
-      enableLTO = false
-      platform = "${{ matrix.platform }}-${{ matrix.target }}"
-      intermediateSteps {
-        Steps.setupXcode(Common.xcodeVersion)
-        Steps.setupCmake("3.29.0")
-      }
-      ifCondition = "\(Common.applePlatformTargets((platform, target) -> "needs.\(job_CheckCache).outputs.wrappers-\(platform)-\(target) != 'true'").join(" || "))"
-    })
+  }
   ["linux"] = new Job {
     `runs-on` = new UbuntuLatest {}
     name = "Linux"

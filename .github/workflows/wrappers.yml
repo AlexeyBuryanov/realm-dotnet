@@ -373,7 +373,7 @@ jobs:
     if: needs.check-cache.outputs.wrappers-macos != 'true'
     needs:
     - check-cache
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
     - name: Checkout Code
@@ -412,7 +412,7 @@ jobs:
     if: needs.check-cache.outputs.wrappers-catalyst != 'true'
     needs:
     - check-cache
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
     - name: Checkout Code
@@ -446,22 +446,12 @@ jobs:
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
-  apple-platform:
-    name: Apple Platform
-    if: needs.check-cache.outputs.wrappers-iOS-Device != 'true' || needs.check-cache.outputs.wrappers-iOS-Simulator != 'true' || needs.check-cache.outputs.wrappers-tvOS-Device != 'true' || needs.check-cache.outputs.wrappers-tvOS-Simulator != 'true'
+  apple-iOS-Device:
+    name: Apple Platform (iOS, Device)
+    if: needs.check-cache.outputs.wrappers-iOS-Device != 'true'
     needs:
     - check-cache
-    strategy:
-      matrix:
-        platform:
-        - iOS
-        - tvOS
-        target:
-        - Device
-        - Simulator
-      fail-fast: false
-      max-parallel: 3
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
     - name: Checkout Code
@@ -469,12 +459,12 @@ jobs:
       with:
         submodules: recursive
         ref: ${{ github.event.pull_request.head.sha }}
-    - name: Check Cache for ${{ matrix.platform }}-${{ matrix.target }}
+    - name: Check Cache for iOS-Device
       id: check-cache
       uses: actions/cache@v4
       with:
         path: ./wrappers/build/**
-        key: wrappers-${{ matrix.platform }}-${{ matrix.target }}-Release-${{hashFiles('./wrappers/**')}}
+        key: wrappers-iOS-Device-Release-${{hashFiles('./wrappers/**')}}
     - name: Setup Xcode
       if: steps.check-cache.outputs.cache-hit != 'true'
       uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
@@ -487,11 +477,134 @@ jobs:
         cmake-version: 3.29.0
     - name: Build Wrappers
       if: steps.check-cache.outputs.cache-hit != 'true'
-      run: 'pwsh ./wrappers/build-apple-platform.ps1 ${{ matrix.platform }} -Targets ${{ matrix.target }} -Configuration Release '
-    - name: Store artifacts for wrappers-${{ matrix.platform }}-${{ matrix.target }}
+      run: 'pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Device -Configuration Release '
+    - name: Store artifacts for wrappers-iOS-Device
       uses: actions/upload-artifact@v4
       with:
-        name: wrappers-${{ matrix.platform }}-${{ matrix.target }}
+        name: wrappers-iOS-Device
+        path: wrappers/build/**
+        retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
+        if-no-files-found: error
+  apple-iOS-Simulator:
+    name: Apple Platform (iOS, Simulator)
+    if: needs.check-cache.outputs.wrappers-iOS-Simulator != 'true'
+    needs:
+    - check-cache
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+        ref: ${{ github.event.pull_request.head.sha }}
+    - name: Check Cache for iOS-Simulator
+      id: check-cache
+      uses: actions/cache@v4
+      with:
+        path: ./wrappers/build/**
+        key: wrappers-iOS-Simulator-Release-${{hashFiles('./wrappers/**')}}
+    - name: Setup Xcode
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
+      with:
+        xcode-version: '26.6'
+    - name: Setup Cmake
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
+      with:
+        cmake-version: 3.29.0
+    - name: Build Wrappers
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      run: 'pwsh ./wrappers/build-apple-platform.ps1 iOS -Targets Simulator -Configuration Release '
+    - name: Store artifacts for wrappers-iOS-Simulator
+      uses: actions/upload-artifact@v4
+      with:
+        name: wrappers-iOS-Simulator
+        path: wrappers/build/**
+        retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
+        if-no-files-found: error
+  apple-tvOS-Device:
+    name: Apple Platform (tvOS, Device)
+    if: needs.check-cache.outputs.wrappers-tvOS-Device != 'true'
+    needs:
+    - check-cache
+    concurrency:
+      group: wrappers-tvos-${{ github.run_id }}
+      cancel-in-progress: false
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+        ref: ${{ github.event.pull_request.head.sha }}
+    - name: Check Cache for tvOS-Device
+      id: check-cache
+      uses: actions/cache@v4
+      with:
+        path: ./wrappers/build/**
+        key: wrappers-tvOS-Device-Release-${{hashFiles('./wrappers/**')}}
+    - name: Setup Xcode
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
+      with:
+        xcode-version: '26.6'
+    - name: Setup Cmake
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
+      with:
+        cmake-version: 3.29.0
+    - name: Build Wrappers
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      run: 'pwsh ./wrappers/build-apple-platform.ps1 tvOS -Targets Device -Configuration Release '
+    - name: Store artifacts for wrappers-tvOS-Device
+      uses: actions/upload-artifact@v4
+      with:
+        name: wrappers-tvOS-Device
+        path: wrappers/build/**
+        retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
+        if-no-files-found: error
+  apple-tvOS-Simulator:
+    name: Apple Platform (tvOS, Simulator)
+    if: needs.check-cache.outputs.wrappers-tvOS-Simulator != 'true'
+    needs:
+    - check-cache
+    concurrency:
+      group: wrappers-tvos-${{ github.run_id }}
+      cancel-in-progress: false
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+        ref: ${{ github.event.pull_request.head.sha }}
+    - name: Check Cache for tvOS-Simulator
+      id: check-cache
+      uses: actions/cache@v4
+      with:
+        path: ./wrappers/build/**
+        key: wrappers-tvOS-Simulator-Release-${{hashFiles('./wrappers/**')}}
+    - name: Setup Xcode
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd
+      with:
+        xcode-version: '26.6'
+    - name: Setup Cmake
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      uses: jwlawson/actions-setup-cmake@802fa1a2c4e212495c05bf94dba2704a92a472be
+      with:
+        cmake-version: 3.29.0
+    - name: Build Wrappers
+      if: steps.check-cache.outputs.cache-hit != 'true'
+      run: 'pwsh ./wrappers/build-apple-platform.ps1 tvOS -Targets Simulator -Configuration Release '
+    - name: Store artifacts for wrappers-tvOS-Simulator
+      uses: actions/upload-artifact@v4
+      with:
+        name: wrappers-tvOS-Simulator
         path: wrappers/build/**
         retention-days: ${{ github.event_name != 'pull_request' && 30 || 1 }}
         if-no-files-found: error
