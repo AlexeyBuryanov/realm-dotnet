@@ -460,6 +460,7 @@ jobs:
         - Device
         - Simulator
       fail-fast: false
+      max-parallel: 3
     runs-on: macos-latest
     timeout-minutes: 90
     steps:

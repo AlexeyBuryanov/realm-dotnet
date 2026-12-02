@@ -76,6 +76,8 @@ jobs {
         ["target"] { "Device" "Simulator" }
       }
       `fail-fast` = false
+      // macOS and Catalyst can each use one of the five macOS runner slots.
+      `max-parallel` = 3
     }
     `runs-on` = "macos-latest"
     name = "Apple Platform"
